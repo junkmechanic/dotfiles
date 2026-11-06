@@ -12,7 +12,8 @@ local kotlin_markers = { 'settings.gradle.kts', 'build.gradle.kts' }
 
 local function in_kotlin_context(picker)
   local win = picker.original_win_id
-  local buf = (win and vim.api.nvim_win_is_valid(win)) and vim.api.nvim_win_get_buf(win) or 0
+  local buf = (win and vim.api.nvim_win_is_valid(win)) and vim.api.nvim_win_get_buf(win)
+    or 0
   if vim.bo[buf].filetype == 'kotlin' then
     return true
   end
@@ -27,7 +28,11 @@ local function kotlin_aware(fallback, vertical_overrides)
         max_columns,
         max_lines,
         -- nested under `vertical` because per-strategy keys win over top-level ones
-        vim.tbl_deep_extend('force', override_layout or {}, { vertical = vertical_overrides or {} })
+        vim.tbl_deep_extend(
+          'force',
+          override_layout or {},
+          { vertical = vertical_overrides or {} }
+        )
       )
     end
     return layout_strategies[fallback](picker, max_columns, max_lines, override_layout)
@@ -59,7 +64,7 @@ telescope.setup {
       prompt_position = 'top',
     },
     sorting_strategy = 'ascending',
-    winblend = 10,
+    winblend = 0,
     dynamic_preview_title = true,
     preview = {
       treesitter = false,

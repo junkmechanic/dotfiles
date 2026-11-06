@@ -39,7 +39,7 @@ require('blink.cmp').setup {
       selection = { preselect = false, auto_insert = true },
     },
     menu = {
-      winblend = 10,
+      winblend = 0,
       draw = {
         columns = {
           { 'kind_icon' },
@@ -58,7 +58,7 @@ require('blink.cmp').setup {
     },
     documentation = {
       auto_show = true,
-      window = { winblend = 15 },
+      window = { winblend = 0 },
     },
     ghost_text = { enabled = false },
   },

@@ -50,7 +50,7 @@ return {
       auto_scroll = true,
       float_opts = {
         border = 'single',
-        winblend = 10,
+        winblend = 0,
       },
       winbar = {
         enabled = false,
@@ -127,7 +127,7 @@ return {
       },
       win = {
         wo = {
-          winblend = 20,
+          winblend = 0,
         },
         padding = { 1, 1 },
       },
