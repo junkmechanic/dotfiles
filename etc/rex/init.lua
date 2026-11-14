@@ -2,9 +2,6 @@
 -- Docs: https://www.superlogical.com/rex/docs/customize/config
 -- Actions: `rex -C <client> actions`
 
--- Show or hide the sidebar, which holds the tabs when the tab style is vertical.
-rex.bind('cmd+\\', 'client.sidebar.toggle')
-
 -- Show Rex command palette.
 rex.bind('cmd+p', 'client.palette.toggle')
 
@@ -39,7 +36,6 @@ prefix('ctrl+l', 'client.tab.next')
 prefix('shift+h', 'client.tab.move.backward')
 prefix('shift+l', 'client.tab.move.forward')
 prefix(',', 'client.tab.rename')
-prefix('shift+7', 'client.tab.close') -- &
 
 -- Sessions: previous/next, rename.
 prefix('s', 'session.switch')
