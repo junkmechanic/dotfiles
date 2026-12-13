@@ -4,25 +4,35 @@ local builtin = require 'telescope.builtin'
 local utils = require 'telescope.utils'
 local layout_strategies = require 'telescope.pickers.layout_strategies'
 
--- Kotlin-aware layouts: stack the preview above the results (telescope's
--- 'vertical' strategy) when the picker is opened from a Kotlin buffer or from
--- inside a Kotlin/Gradle-KTS project; otherwise fall back to the usual layout.
+-- Stacked-preview layouts: stack the preview above the results (telescope's
+-- 'vertical' strategy) when the picker is opened from a buffer of one of the
+-- filetypes below, or from inside a project with one of the root markers below;
+-- otherwise fall back to the usual layout.
 -- The check runs every time a picker opens, so it follows the current buffer/cwd.
-local kotlin_markers = { 'settings.gradle.kts', 'build.gradle.kts' }
+local stacked_filetypes = { kotlin = true, proto = true }
+local stacked_markers = {
+  -- Kotlin / Gradle KTS
+  'settings.gradle.kts',
+  'build.gradle.kts',
+  -- Protobuf (buf)
+  'buf.yaml',
+  'buf.work.yaml',
+  'buf.gen.yaml',
+}
 
-local function in_kotlin_context(picker)
+local function in_stacked_context(picker)
   local win = picker.original_win_id
   local buf = (win and vim.api.nvim_win_is_valid(win)) and vim.api.nvim_win_get_buf(win)
     or 0
-  if vim.bo[buf].filetype == 'kotlin' then
+  if stacked_filetypes[vim.bo[buf].filetype] then
     return true
   end
-  return vim.fs.root(vim.fn.getcwd(), kotlin_markers) ~= nil
+  return vim.fs.root(vim.fn.getcwd(), stacked_markers) ~= nil
 end
 
-local function kotlin_aware(fallback, vertical_overrides)
+local function stacked_aware(fallback, vertical_overrides)
   return function(picker, max_columns, max_lines, override_layout)
-    if in_kotlin_context(picker) then
+    if in_stacked_context(picker) then
       return layout_strategies.vertical(
         picker,
         max_columns,
@@ -39,10 +49,10 @@ local function kotlin_aware(fallback, vertical_overrides)
   end
 end
 
-layout_strategies.kotlin_horizontal = kotlin_aware 'horizontal'
+layout_strategies.stacked_horizontal = stacked_aware 'horizontal'
 -- The ivy theme pins height to 25 lines, which is too short once the preview
 -- is stacked, so give the vertical variant most of the screen.
-layout_strategies.kotlin_bottom_pane = kotlin_aware('bottom_pane', { height = 0.9 })
+layout_strategies.stacked_bottom_pane = stacked_aware('bottom_pane', { height = 0.9 })
 
 telescope.setup {
   defaults = {
@@ -59,7 +69,7 @@ telescope.setup {
         ['<C-u>'] = false,
       },
     },
-    layout_strategy = 'kotlin_horizontal',
+    layout_strategy = 'stacked_horizontal',
     layout_config = {
       prompt_position = 'top',
     },
@@ -110,7 +120,7 @@ telescope.setup {
     file_browser = {
       theme = 'ivy',
       -- overrides the ivy theme's 'bottom_pane' (theme opts are force-merged under these)
-      layout_strategy = 'kotlin_bottom_pane',
+      layout_strategy = 'stacked_bottom_pane',
       hidden = true,
       respect_gitignore = false,
       mappings = {
